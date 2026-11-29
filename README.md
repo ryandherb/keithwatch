@@ -11,5 +11,3 @@ Glad you asked, random citizen! This is a GUI to interact with the awesome termi
 * See your history of watched anime
 * Download anime, and manage downloaded anime
 * EVEN MORE! 
-
-Created by Keith.
