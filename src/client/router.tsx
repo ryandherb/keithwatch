@@ -11,6 +11,7 @@ import SearchPage from "./routes/search";
 import PlayerPage from "./routes/player";
 import Library from "./routes/library";
 import DownloadsPage from "./routes/downloads";
+import AboutPage from "./routes/about";
 
 export const router = createBrowserRouter([
   {
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
       { path: "/downloads", Component: DownloadsPage },
       { path: "/search", Component: SearchPage },
       { path: "/player", Component: PlayerPage },
+      { path: "/about", Component: AboutPage },
       { path: "*", Component: NotFoundPage },
     ],
   },

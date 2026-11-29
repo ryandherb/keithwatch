@@ -4,6 +4,7 @@ const links = [
   { to: "/", label: "Home" },
   { to: "/library", label: "Library" },
   { to: "/downloads", label: "Downloads" },
+  { to: "/about", label: "About"},
 ];
 
 export function NavBar() {
