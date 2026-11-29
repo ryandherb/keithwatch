@@ -33,8 +33,10 @@ export default function PlayerPage() {
     // Undefined after a refresh or shared link, since nothing was searched this session.
     const imageUrl = title == null ? undefined : getResultImage(title);
 
-    const [episodes, setEpisodes] = useState<string[]>([]);
+    const [fetchedEpisodes, setFetchedEpisodes] = useState<string[]>([]);
     const [episodesLoading, setEpisodesLoading] = useState(false);
+    /** Why the episode list couldn't be fetched; downloaded episodes are used instead if there are any. */
+    const [episodesError, setEpisodesError] = useState<string | null>(null);
     const [links, setLinks] = useState<LinksResponse | null>(null);
     const [linksLoading, setLinksLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -54,6 +56,16 @@ export default function PlayerPage() {
     const isFavorite = entry?.isFavorite ?? false;
     const onWatchList = entry?.onWatchList ?? false;
 
+    const downloads = useDownloads();
+    // If the episode list can't be fetched (offline, ani-cli failing), fall
+    // back to what's on disk so downloaded episodes stay playable.
+    const downloadedEpisodes =
+        downloads.data?.library
+            .find((show) => show.title === title && show.mode === mode)
+            ?.episodes.map((e) => e.episode) ?? [];
+    const usingDownloadedList = episodesError != null && downloadedEpisodes.length > 0;
+    const episodes = usingDownloadedList ? downloadedEpisodes : fetchedEpisodes;
+
     const validParams = query != null && Number.isInteger(index) && index >= 1;
     const historyReady = title != null && historyTitle === title;
     // Fall back to the first episode until the user picks one.
@@ -62,7 +74,6 @@ export default function PlayerPage() {
     const prevEp = currentIndex > 0 ? episodes[currentIndex - 1] : null;
     const nextEp = currentIndex >= 0 && currentIndex < episodes.length - 1 ? episodes[currentIndex + 1] : null;
 
-    const downloads = useDownloads();
     const downloadTarget: DownloadTarget | null =
         query != null && title != null ? { query, index, title, mode } : null;
     const downloadState = (ep: string) => downloads.stateFor(title ?? "", mode, ep);
@@ -124,14 +135,14 @@ export default function PlayerPage() {
         if (!validParams) return;
         const controller = new AbortController();
 
-        setEpisodes([]);
-        setError(null);
+        setFetchedEpisodes([]);
+        setEpisodesError(null);
         setEpisodesLoading(true);
 
         getEpisodes(query, index, mode, controller.signal)
-            .then(setEpisodes)
+            .then(setFetchedEpisodes)
             .catch((err) => {
-                if (!controller.signal.aborted) setError(err.message);
+                if (!controller.signal.aborted) setEpisodesError(err.message);
             })
             .finally(() => {
                 if (!controller.signal.aborted) setEpisodesLoading(false);
@@ -365,6 +376,19 @@ export default function PlayerPage() {
                 <div className="alert" role="alert">
                     <AlertCircle size={18} aria-hidden="true" />
                     <span>{error}</span>
+                </div>
+            )}
+            {/* Only an error once we know there's nothing downloaded to fall back on. */}
+            {episodesError && downloads.loaded && !usingDownloadedList && (
+                <div className="alert" role="alert">
+                    <AlertCircle size={18} aria-hidden="true" />
+                    <span>{episodesError}</span>
+                </div>
+            )}
+            {usingDownloadedList && (
+                <div className="alert alert--info" role="status">
+                    <HardDrive size={18} aria-hidden="true" />
+                    <span>Couldn't load the episode list, so only downloaded episodes are shown.</span>
                 </div>
             )}
 
