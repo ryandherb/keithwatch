@@ -19,3 +19,17 @@ export async function getJson<T>(
   }
   return (await res.json()) as T;
 }
+
+/** Sends a JSON body (or none) with any method. Returns the parsed reply, or null for 204. */
+export async function sendJson<T = null>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    headers: body === undefined ? {} : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as ApiError | null;
+    throw new Error(data?.error ?? `Request failed (HTTP ${res.status})`);
+  }
+  return (res.status === 204 ? null : await res.json()) as T;
+}

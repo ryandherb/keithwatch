@@ -10,13 +10,13 @@
  * because the stream host needs a Referer the browser can't send.
  */
 import type {
-  ApiError,
   EpisodesResponse,
   LinksResponse,
   SearchResponse,
   TranslationMode,
 } from "@shared/types";
 import * as aniCli from "../ani-cli";
+import { errorResponse } from "./respond";
 import { proxyUrl } from "./stream";
 
 export const handleSearch = handler(async (params, signal) => {
@@ -58,13 +58,7 @@ function handler(fn: (params: URLSearchParams, signal: AbortSignal) => Promise<u
     try {
       return Response.json(await fn(new URL(req.url).searchParams, req.signal));
     } catch (err) {
-      // The browser cancelled (navigated away, React StrictMode re-running an
-      // effect, ...). ani-cli was killed on purpose; nothing to report.
-      if (req.signal.aborted) return new Response(null, { status: 499 });
-      const status = err instanceof aniCli.AniCliError ? err.status : 500;
-      if (status >= 500) console.error(`${req.method} ${req.url} failed:`, err);
-      const message = err instanceof Error ? err.message : String(err);
-      return Response.json({ error: message } satisfies ApiError, { status });
+      return errorResponse(req, err);
     }
   };
 }

@@ -2,7 +2,8 @@ import { NavLink } from "react-router";
 
 const links = [
   { to: "/", label: "Home" },
-  { to: "/library", label: "Library"}
+  { to: "/library", label: "Library" },
+  { to: "/downloads", label: "Downloads" },
 ];
 
 export function NavBar() {

@@ -5,7 +5,17 @@
 import index from "../client/index.html";
 import { findAniCli } from "./ani-cli";
 import { handleEpisodes, handleLinks, handleSearch } from "./api/anime";
+import {
+  handleCancelDownload,
+  handleDeleteFile,
+  handleGetFile,
+  handleGetSubtitles,
+  handleListDownloads,
+  handleStartDownload,
+} from "./api/downloads";
+import { handleStatus } from "./api/status";
 import { handleStream } from "./api/stream";
+import { DOWNLOAD_DIR } from "./downloads";
 
 const server = Bun.serve({
   port: Number(process.env.PORT ?? 3000),
@@ -15,6 +25,11 @@ const server = Bun.serve({
     "/api/episodes": { GET: handleEpisodes },
     "/api/links": { GET: handleLinks },
     "/api/stream": { GET: handleStream },
+    "/api/status": { GET: handleStatus },
+    "/api/downloads": { GET: handleListDownloads, POST: handleStartDownload },
+    "/api/downloads/jobs/:id": { DELETE: handleCancelDownload },
+    "/api/downloads/files/:id": { GET: handleGetFile, DELETE: handleDeleteFile },
+    "/api/downloads/subtitles/:id": { GET: handleGetSubtitles },
     "/api/*": Response.json({ error: "Not found" }, { status: 404 }),
 
     // Everything else is the SPA; react-router handles client-side routes.
@@ -36,3 +51,4 @@ if(aniCliPath){
 } else {
   console.warn("No path found for ani-cli.");
 }
+console.log(`Downloads go to ${DOWNLOAD_DIR}`);

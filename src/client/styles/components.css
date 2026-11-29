@@ -519,3 +519,313 @@
     animation-duration: 2.5s;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Downloads
+   --------------------------------------------------------------------------- */
+
+.section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.section__header .section__title {
+  margin-bottom: 0;
+}
+
+.player__local {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 1.25rem;
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+/* Small corner button on each episode tile */
+.episode-grid__item {
+  position: relative;
+}
+
+.download-button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.download-button > * {
+  grid-area: 1 / 1;
+}
+
+.episode-grid__item:hover .download-button,
+.download-button:focus-visible,
+.download-button:not([data-status="none"]) {
+  opacity: 1;
+}
+
+.download-button:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.download-button:disabled {
+  cursor: default;
+}
+
+.download-button[data-status="done"] {
+  color: var(--grey-950);
+  background-color: var(--grey-300);
+  border-color: var(--grey-300);
+}
+
+.download-button[data-status="failed"] {
+  color: var(--color-danger);
+  border-color: rgb(201 107 107 / 0.6);
+}
+
+/* While downloading, hovering swaps the ring for a cancel cross */
+.download-button__cancel {
+  opacity: 0;
+}
+
+.download-button[data-status="downloading"]:hover .download-button__cancel {
+  opacity: 1;
+}
+
+.download-button[data-status="downloading"]:hover .progress-ring {
+  opacity: 0;
+}
+
+.download-button--full[data-status="done"] {
+  color: var(--color-text-muted);
+}
+
+.download-button--full[data-status="failed"] {
+  color: var(--color-danger);
+}
+
+/* Progress */
+.progress-ring {
+  transform: rotate(-90deg);
+}
+
+.progress-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.progress-ring__track {
+  stroke: var(--color-border);
+}
+
+.progress-ring__value {
+  stroke: var(--color-text);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 400ms ease;
+}
+
+.progress-ring--indeterminate {
+  animation: spin 0.9s linear infinite;
+}
+
+.progress-bar {
+  height: 4px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  background-color: var(--color-border);
+  border-radius: 999px;
+}
+
+.progress-bar__value {
+  height: 100%;
+  background-color: var(--color-text);
+  border-radius: inherit;
+  transition: width 400ms ease;
+}
+
+.progress-bar[data-indeterminate] .progress-bar__value {
+  animation: progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+/* Downloads page: jobs */
+.download-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.download-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.download-row__icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  color: var(--color-text-muted);
+}
+
+.download-row[data-status="failed"] .download-row__icon,
+.download-row[data-status="failed"] .download-row__detail {
+  color: var(--color-danger);
+}
+
+.download-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.download-row__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.download-row__ep {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-normal);
+}
+
+.download-row__mode {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+
+.download-row__detail {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.download-row__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Downloads page: library */
+.download-show {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.download-show__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.download-show__header h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.download-show__header a:hover {
+  text-decoration: underline;
+}
+
+.download-show__meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.download-episodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-2);
+}
+
+.download-episode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.download-episode__play {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+.download-episode__play:hover {
+  text-decoration: underline;
+}
+
+.download-episode__size {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.download-episode__delete {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--color-text-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.download-episode__delete:hover {
+  color: var(--color-danger);
+  border-color: var(--color-border);
+}

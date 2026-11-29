@@ -1,10 +1,13 @@
+import { downloadFileUrl } from "@/features/downloads/api/downloads";
+import { DownloadButton, queueDownloads, type DownloadTarget } from "@/features/downloads/components/DownloadButton";
+import { useDownloads } from "@/features/downloads/useDownloads";
 import { getResultImage } from "@/features/search/api/search";
 import { getEpisodes, getStreamLinks } from "@/features/watch/api/watch";
 import { db, toggleFavorite, toggleWatchList, updateWatchHistory, useWatchHistory } from "@/lib/db";
 import type { LinksResponse, TranslationMode } from "@shared/types";
 import Hls from "hls.js";
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ChevronLeft, ChevronRight, Eye, LoaderCircle, Star } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, Download, Eye, HardDrive, LoaderCircle, Star } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 
 /** How often to save playback progress while the video is playing. */
@@ -35,6 +38,8 @@ export default function PlayerPage() {
     const [links, setLinks] = useState<LinksResponse | null>(null);
     const [linksLoading, setLinksLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    /** True while playing a downloaded file instead of streaming. */
+    const [playingLocal, setPlayingLocal] = useState(false);
 
     const videoRef = useRef<HTMLVideoElement>(null);
     /** Saved playtime to seek to once the restored episode's stream loads. */
@@ -56,6 +61,21 @@ export default function PlayerPage() {
     const currentIndex = currentEp == null ? -1 : episodes.indexOf(currentEp);
     const prevEp = currentIndex > 0 ? episodes[currentIndex - 1] : null;
     const nextEp = currentIndex >= 0 && currentIndex < episodes.length - 1 ? episodes[currentIndex + 1] : null;
+
+    const downloads = useDownloads();
+    const downloadTarget: DownloadTarget | null =
+        query != null && title != null ? { query, index, title, mode } : null;
+    const downloadState = (ep: string) => downloads.stateFor(title ?? "", mode, ep);
+    /** Episodes neither downloaded nor queued/downloading (failed ones count, to retry). */
+    const notDownloaded = episodes.filter((ep) => {
+        const state = downloadState(ep);
+        if (state.kind === "downloaded") return false;
+        return state.kind === "none" || state.job.status === "failed" || state.job.status === "cancelled";
+    });
+    // Read by the links effect without re-running it: a download finishing
+    // mid-episode shouldn't restart playback.
+    const localFileRef = useRef<ReturnType<typeof downloadState>>({ kind: "none" });
+    localFileRef.current = currentEp == null ? { kind: "none" } : downloadState(currentEp);
 
     /** Updates URL params without adding a history entry per click. */
     const updateParams = (changes: Record<string, string | null>) => {
@@ -122,13 +142,25 @@ export default function PlayerPage() {
 
     // Fetch stream links for the current episode (after history is restored,
     // so we don't start loading episode 1 and then jump to the saved one).
+    // A downloaded episode plays from the server's downloads folder instead,
+    // so wait until we know what's downloaded.
     useEffect(() => {
-        if (!validParams || !historyReady || currentEp == null) return;
+        if (!validParams || !historyReady || !downloads.loaded || currentEp == null) return;
         const controller = new AbortController();
 
         streamEpRef.current = null;
         setLinks(null);
         setError(null);
+
+        const local = localFileRef.current;
+        if (local.kind === "downloaded") {
+            streamEpRef.current = currentEp;
+            setPlayingLocal(true);
+            setLinksLoading(false);
+            setLinks({ links: [], selected: downloadFileUrl(local.file.id), subtitles: local.file.subtitles });
+            return;
+        }
+        setPlayingLocal(false);
         setLinksLoading(true);
 
         getStreamLinks(query, index, currentEp, { mode, signal: controller.signal })
@@ -144,7 +176,7 @@ export default function PlayerPage() {
             });
 
         return () => controller.abort();
-    }, [validParams, historyReady, query, index, currentEp, mode]);
+    }, [validParams, historyReady, downloads.loaded, query, index, currentEp, mode]);
 
     // Attach the stream to the <video>. Safari plays HLS natively; other
     // browsers need hls.js. Non-HLS links (e.g. .mp4) are set directly.
@@ -287,6 +319,12 @@ export default function PlayerPage() {
                             : episodes.length > 0
                               ? `Episode ${currentEp} of ${episodes.length}`
                               : `Episode ${currentEp}`}
+                        {playingLocal && (
+                            <span className="player__local" title="Playing the downloaded file">
+                                <HardDrive size={13} aria-hidden="true" />
+                                Downloaded
+                            </span>
+                        )}
                     </p>
                 </div>
                 <div className="player__actions">
@@ -349,6 +387,14 @@ export default function PlayerPage() {
                     <ChevronLeft size={16} aria-hidden="true" />
                     Previous
                 </button>
+                {downloadTarget && currentEp != null && (
+                    <DownloadButton
+                        target={downloadTarget}
+                        episode={currentEp}
+                        state={downloadState(currentEp)}
+                        variant="full"
+                    />
+                )}
                 <button className="button" disabled={nextEp == null} onClick={() => nextEp && selectEpisode(nextEp)}>
                     Next
                     <ChevronRight size={16} aria-hidden="true" />
@@ -356,10 +402,31 @@ export default function PlayerPage() {
             </div>
 
             <section className="section">
-                <h2 className="section__title section__title--row">
-                    Episodes
-                    {episodes.length > 0 && <span className="count-badge">{episodes.length}</span>}
-                </h2>
+                <div className="section__header">
+                    <h2 className="section__title section__title--row">
+                        Episodes
+                        {episodes.length > 0 && <span className="count-badge">{episodes.length}</span>}
+                    </h2>
+                    {downloadTarget && episodes.length > 0 && (
+                        <button
+                            className="button"
+                            disabled={notDownloaded.length === 0}
+                            title={
+                                notDownloaded.length === 0
+                                    ? "Every episode is downloaded or queued"
+                                    : `Download the ${notDownloaded.length} episodes not downloaded yet`
+                            }
+                            onClick={() =>
+                                queueDownloads(downloadTarget, notDownloaded).catch((err) =>
+                                    alert(err instanceof Error ? err.message : String(err)),
+                                )
+                            }
+                        >
+                            <Download size={16} aria-hidden="true" />
+                            {notDownloaded.length === episodes.length ? "Download all" : `Download ${notDownloaded.length} more`}
+                        </button>
+                    )}
+                </div>
                 {episodesLoading ? (
                     <p className="status-text">
                         <LoaderCircle className="spinner" size={16} aria-hidden="true" />
@@ -368,7 +435,7 @@ export default function PlayerPage() {
                 ) : (
                     <ul className="episode-grid">
                         {episodes.map((ep) => (
-                            <li key={ep}>
+                            <li key={ep} className="episode-grid__item">
                                 <button
                                     className="episode"
                                     aria-current={ep === currentEp ? "true" : undefined}
@@ -377,6 +444,9 @@ export default function PlayerPage() {
                                 >
                                     {ep}
                                 </button>
+                                {downloadTarget && (
+                                    <DownloadButton target={downloadTarget} episode={ep} state={downloadState(ep)} />
+                                )}
                             </li>
                         ))}
                     </ul>
