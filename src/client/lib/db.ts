@@ -83,6 +83,13 @@ const useInProgress = () =>
         return entries.sort((a, b) => (b.lastWatched ?? 0) - (a.lastWatched ?? 0));
     }, []);
 
+/** Live list of every show with a saved cover image, most recently watched first. */
+const useCovers = () =>
+    useLiveQuery(async () => {
+        const entries = await db.watchHistory.filter((entry) => entry.image != null).toArray();
+        return entries.sort((a, b) => (b.lastWatched ?? 0) - (a.lastWatched ?? 0));
+    }, []);
+
 /**
  * Updates the saved episode and/or playtime for a show, creating the entry
  * (starting at episode 1, 0:00) if the show hasn't been watched before.
@@ -146,4 +153,5 @@ export {
     useFavorites,
     useWatchList,
     useInProgress,
+    useCovers,
 };

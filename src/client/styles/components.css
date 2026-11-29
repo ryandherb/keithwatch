@@ -124,6 +124,122 @@
   padding: 0 var(--space-4);
 }
 
+/* ---- Poster backdrop (home page background) ---------------------------- */
+
+/* Fixed behind everything; the mask fades it out toward the bottom so the
+   content below the hero sits on the plain background. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 85%);
+}
+
+/* Darkens the middle so the banner and search bar stay readable. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 32%,
+      color-mix(in srgb, var(--color-bg) 92%, transparent) 0%,
+      color-mix(in srgb, var(--color-bg) 55%, transparent) 70%,
+      transparent 100%);
+}
+
+.backdrop__wall {
+  --poster-gap: var(--space-4);
+  position: absolute;
+  top: -40%;
+  left: 50%;
+  display: flex;
+  gap: var(--poster-gap);
+  opacity: 0.2;
+  transform: translateX(-50%) rotate(-12deg);
+}
+
+.backdrop__column {
+  display: flex;
+  flex: 0 0 max(120px, 12vw);
+  flex-direction: column;
+  gap: var(--poster-gap);
+  animation: backdrop-drift 240s linear infinite;
+  will-change: transform;
+}
+
+/* Alternate directions and stagger starts so columns don't move in lockstep. */
+.backdrop__column:nth-child(even) {
+  animation-direction: reverse;
+}
+
+.backdrop__column:nth-child(3n) {
+  animation-delay: -40s;
+}
+
+.backdrop__column:nth-child(3n + 1) {
+  animation-delay: -80s;
+}
+
+.backdrop__poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  user-select: none;
+}
+
+/* Each column holds its posters twice; moving up by exactly one copy (half
+   the column plus half a gap) brings it back to where it started. */
+@keyframes backdrop-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-50% - var(--poster-gap) / 2));
+  }
+}
+
+/* ---- Home page row (e.g. Continue Watching) --------------------------- */
+
+.home-row__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.home-row__header .section__title {
+  margin-bottom: 0;
+}
+
+.home-row__more {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Single scrolling row of cards. The vertical padding leaves room for the
+   cards' hover lift, which overflow-x would otherwise clip. */
+.card-row {
+  display: grid;
+  grid-auto-columns: 160px;
+  grid-auto-flow: column;
+  gap: var(--space-4);
+  padding: var(--space-2) 0 var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--grey-700) transparent;
+}
+
+.card-row > .card {
+  scroll-snap-align: start;
+}
+
 /* ---- Card grid (anime tiles) ------------------------------------------- */
 
 .card-grid {

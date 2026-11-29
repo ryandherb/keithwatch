@@ -1,16 +1,9 @@
 import AnimeCard from "@/features/search/components/AnimeCard";
 import { useFavorites, useInProgress, useWatchList, type WatchHistory } from "@/lib/db";
 import { Eye, Play, Star, type LucideIcon } from "lucide-react";
-import { playerUrl, searchUrl } from "@/features/watch/urls";
+import { entryUrl } from "@/features/watch/urls";
+import useCoverUrls from "@/lib/useCoverUrls";
 import { Link } from "react-router";
-
-// Shows played since query/index started being saved reopen the player, which
-// resumes the saved episode. Older entries (or ones only favorited from a
-// search) fall back to searching the title.
-const entryUrl = (entry: WatchHistory) =>
-    entry.query != null && entry.index != null
-        ? playerUrl(entry.query, entry.index, entry.title)
-        : searchUrl(entry.title);
 
 interface LibrarySectionProps {
     heading: string;
@@ -21,6 +14,7 @@ interface LibrarySectionProps {
 }
 
 function LibrarySection({ heading, icon: Icon, entries, emptyHint }: LibrarySectionProps) {
+    const coverUrls = useCoverUrls(entries);
     return (
         <section className="section">
             <h2 className="section__title section__title--row">
@@ -38,7 +32,12 @@ function LibrarySection({ heading, icon: Icon, entries, emptyHint }: LibrarySect
             ) : (
                 <ul className="card-grid">
                     {entries.map((entry) => (
-                        <AnimeCard key={entry.title} title={entry.title} to={entryUrl(entry)} />
+                        <AnimeCard
+                            key={entry.title}
+                            title={entry.title}
+                            image={coverUrls.get(entry.title)}
+                            to={entryUrl(entry)}
+                        />
                     ))}
                 </ul>
             )}
