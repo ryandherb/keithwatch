@@ -3,6 +3,7 @@ import { getStatus } from "@/features/status/api/status";
 import useOnlineStatus from "@/features/status/useOnlineStatus";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import Banner from '@/assets/banner.svg';
 
 export default function HomePage() {
   const [aniCliMissing, setAniCliMissing] = useState(false);
@@ -18,7 +19,9 @@ export default function HomePage() {
   }, [])
   return (
     <section className="hero">
-      <h1>keithwatch</h1>
+      <h1 className="hero-banner">
+        <img src={Banner} alt="keithwatch" width={796} height={164} />
+      </h1>
       <p>ani-cli companion app</p>
       {aniCliMissing ?
         <p role="alert">

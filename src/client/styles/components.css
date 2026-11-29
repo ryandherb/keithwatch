@@ -98,6 +98,19 @@
   letter-spacing: -0.02em;
 }
 
+.hero-banner {
+  margin: 0;
+  line-height: 0;
+}
+
+.hero-banner img {
+  display: block;
+  width: min(420px, 80vw);
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .hero p {
   color: var(--color-text-muted);
 }
