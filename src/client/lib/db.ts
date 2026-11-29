@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
+import type { AnimeInfo } from "@shared/types";
 
 interface WatchHistory {
     title: string;
@@ -15,6 +16,8 @@ interface WatchHistory {
     index?: number;
 
     image?: Blob;
+    /** Description, score etc. from AniList, kept so they show offline too. */
+    info?: AnimeInfo;
 }
 
 const db = new Dexie("watchDataDB") as Dexie & {
@@ -37,6 +40,9 @@ db.version(2)
                 if (entry.playtime > 0 || entry.ep !== "1") entry.hasWatched = true;
             }),
     );
+
+// v3: adds the optional `info` field. It isn't indexed, so nothing to migrate.
+db.version(3).stores({ watchHistory: "title" });
 
 /** Downloads an image as a Blob. Returns undefined on failure: a missing cover shouldn't block saving. */
 const fetchImage = async (imageUrl: string) => {
@@ -120,6 +126,12 @@ const toggleField = async (title: string, field: ToggleField, imageUrl?: string)
     });
 };
 
+/**
+ * Saves AniList info on a show's entry. Only updates shows that already have
+ * an entry: looking at a show shouldn't add it to the history.
+ */
+const saveAnimeInfo = (title: string, info: AnimeInfo) => db.watchHistory.update(title, { info });
+
 const toggleFavorite = (title: string, imageUrl?: string) => toggleField(title, "isFavorite", imageUrl);
 const toggleWatchList = (title: string, imageUrl?: string) => toggleField(title, "onWatchList", imageUrl);
 
@@ -128,6 +140,7 @@ export {
     db,
     useWatchHistory,
     updateWatchHistory,
+    saveAnimeInfo,
     toggleFavorite,
     toggleWatchList,
     useFavorites,

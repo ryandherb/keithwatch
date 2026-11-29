@@ -106,6 +106,6 @@ async function fetchBatch(titles: string[], signal?: AbortSignal): Promise<void>
 }
 
 /** Drops ani-cli's "(12 episodes)" suffix so the title matches AniList's search. */
-function cleanTitle(title: string): string {
+export function cleanTitle(title: string): string {
   return title.replace(/\s*\(\d+\s+episodes?\)\s*$/i, "").trim();
 }

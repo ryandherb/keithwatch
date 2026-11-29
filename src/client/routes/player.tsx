@@ -1,4 +1,6 @@
 import { Spinner } from "@/components/Spinner";
+import { AnimeInfoPanel } from "@/features/anime-info/components/AnimeInfoPanel";
+import { useAnimeInfo } from "@/features/anime-info/useAnimeInfo";
 import { downloadFileUrl } from "@/features/downloads/api/downloads";
 import { DownloadButton, queueDownloads, type DownloadTarget } from "@/features/downloads/components/DownloadButton";
 import { useDownloads } from "@/features/downloads/useDownloads";
@@ -56,6 +58,7 @@ export default function PlayerPage() {
     const entry = useWatchHistory(title ?? "");
     const isFavorite = entry?.isFavorite ?? false;
     const onWatchList = entry?.onWatchList ?? false;
+    const animeInfo = useAnimeInfo(title);
 
     const downloads = useDownloads();
     // If the episode list can't be fetched (offline, ani-cli failing), fall
@@ -425,6 +428,8 @@ export default function PlayerPage() {
                     <ChevronRight size={16} aria-hidden="true" />
                 </button>
             </div>
+
+            {animeInfo && <AnimeInfoPanel info={animeInfo} />}
 
             <section className="section">
                 <div className="section__header">

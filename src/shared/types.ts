@@ -116,3 +116,22 @@ export interface StartDownloadRequest {
 export interface StartDownloadResponse {
   jobs: DownloadJob[];
 }
+// ---------------------------------------------------------------------------
+// Anime info (from AniList, matched by title)
+// ---------------------------------------------------------------------------
+
+/** Details about a show from AniList. ani-cli itself only knows titles. */
+export interface AnimeInfo {
+  /** Plain text; paragraphs separated by blank lines. */
+  description: string | null;
+  /** AniList's average score, 0–100. */
+  score: number | null;
+  genres: string[];
+  /** Total episodes, when AniList knows it (null for airing shows). */
+  episodes: number | null;
+  /** AniList status, e.g. "FINISHED", "RELEASING". */
+  status: string | null;
+  seasonYear: number | null;
+  /** The show's AniList page. */
+  siteUrl: string;
+}
