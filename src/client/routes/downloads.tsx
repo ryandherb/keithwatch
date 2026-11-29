@@ -1,9 +1,10 @@
+import { Spinner } from "@/components/Spinner";
 import { cancelDownload, deleteDownload } from "@/features/downloads/api/downloads";
 import { ProgressRing, queueDownloads } from "@/features/downloads/components/DownloadButton";
 import { useDownloads } from "@/features/downloads/useDownloads";
 import { playerUrl } from "@/features/watch/urls";
 import type { DownloadedShow, DownloadJob } from "@shared/types";
-import { AlertCircle, Download, HardDrive, LoaderCircle, Play, RotateCw, Trash2, X } from "lucide-react";
+import { AlertCircle, Download, HardDrive, Play, RotateCw, Trash2, X } from "lucide-react";
 import { Link } from "react-router";
 
 const showUrl = (show: { query: string; index: number; title: string; mode: string }, ep?: string) => {
@@ -145,7 +146,7 @@ export default function DownloadsPage() {
 
             {!loaded ? (
                 <p className="status-text">
-                    <LoaderCircle className="spinner" size={16} aria-hidden="true" />
+                    <Spinner size={16} />
                     Loading downloads…
                 </p>
             ) : (

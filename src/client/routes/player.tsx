@@ -1,3 +1,4 @@
+import { Spinner } from "@/components/Spinner";
 import { downloadFileUrl } from "@/features/downloads/api/downloads";
 import { DownloadButton, queueDownloads, type DownloadTarget } from "@/features/downloads/components/DownloadButton";
 import { useDownloads } from "@/features/downloads/useDownloads";
@@ -7,7 +8,7 @@ import { db, toggleFavorite, toggleWatchList, updateWatchHistory, useWatchHistor
 import type { LinksResponse, TranslationMode } from "@shared/types";
 import Hls from "hls.js";
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ChevronLeft, ChevronRight, Download, Eye, HardDrive, LoaderCircle, Star } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, Download, Eye, HardDrive, Star } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 
 /** How often to save playback progress while the video is playing. */
@@ -400,7 +401,7 @@ export default function PlayerPage() {
                 </video>
                 {linksLoading && (
                     <div className="player__overlay">
-                        <LoaderCircle className="spinner" size={28} aria-hidden="true" />
+                        <Spinner size={28} />
                         <span>Loading stream…</span>
                     </div>
                 )}
@@ -453,7 +454,7 @@ export default function PlayerPage() {
                 </div>
                 {episodesLoading ? (
                     <p className="status-text">
-                        <LoaderCircle className="spinner" size={16} aria-hidden="true" />
+                        <Spinner size={16} />
                         Loading episodes…
                     </p>
                 ) : (
